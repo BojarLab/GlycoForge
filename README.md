@@ -150,7 +150,7 @@ Generates two glycomic datasets (e.g., _N_- and _O_-glycomics) that share sample
 
 ## Known motif-level truth
 
-`glycoforge.simulate_known_truth()` benchmarks motif-level tests on cohorts whose differentially abundant motifs are known in advance. A real glycome with its group signal removed is the template (`motif_template()`, which also holds glycowork's glycan x motif counts and containment DAG), effects are injected at the glycan level, and every motif's truth follows from the structures. These two functions need `glycowork>=1.12.0`; everything else in GlycoForge runs on 1.11.
+`glycoforge.simulate_known_truth()` benchmarks motif-level tests on cohorts whose differentially abundant motifs are known in advance. A real glycome with its group signal removed is the template (`motif_template()`, which also holds glycowork's glycan x motif counts and containment DAG), effects are injected at the glycan level, and every motif's truth follows from the structures.
 
 ```python
 from glycoforge import motif_template, simulate_known_truth

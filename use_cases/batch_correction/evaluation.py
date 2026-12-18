@@ -660,7 +660,7 @@ def generate_comprehensive_metrics(seed, output_dir,
             before_val = batch_metrics_before[metric]
             after_val = batch_metrics_after[metric]
             if before_val != 0:
-                reduction = ((before_val - after_val) / before_val) * 100
+                reduction = ((before_val - after_val) / abs(before_val)) * 100
                 improvement[f'{metric}_reduction_pct'] = round(reduction, 2)
     
     # Metrics where higher is better (increase is improvement)
@@ -846,7 +846,7 @@ def generate_comprehensive_metrics(seed, output_dir,
     
     output_file = f"{output_dir}/correction_metrics_seed{seed}.json"
     with open(output_file, 'w') as f:
-        json.dump(correction_data, f, indent=2, ensure_ascii=False)
+        json.dump(correction_data, f, indent=2)
     
     print(f"Correction metrics saved to: {output_file}")
     

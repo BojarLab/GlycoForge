@@ -78,11 +78,11 @@ def calculate_batch_correction_changes(before_metrics, after_metrics):
             before_val = before_metrics[metric]
             after_val = after_metrics[metric]
             if before_val != 0:
-                changes[metric] = (after_val - before_val) / before_val * 100
+                changes[metric] = (after_val - before_val) / abs(before_val) * 100
             else:
                 changes[metric] = 0  # Handle division by zero
     
-    return changes # percentage changes: (after - before) / before * 100
+    return changes # percentage changes: (after - before) / |before| * 100
 
 def calculate_biological_preservation(after_metrics):
     preservation = {}
@@ -339,7 +339,7 @@ class SingleRunPlotter:
             change_good = [mean < 0 if metric_info[m]['better'] == 'Lower' else mean > 0 for m, mean in zip(change_metrics, change_means)]
             _verdict_bars(ax1, change_means, change_stds, change_good, change_labels, 'Improvement', 'Worsening', '{:+.1f}%')
             ax1.set_ylabel('Percentage Change (%)')
-            ax1.set_title(f'Batch Effect Reduction\n (after - before)/before * 100 \n(Mean ± SD across {n_runs} runs)')
+            ax1.set_title(f'Batch Effect Reduction\n (after - before)/|before| * 100 \n(Mean ± SD across {n_runs} runs)')
             ax1.axhline(y=0, color='ink', dash=None)
 
         # Plot 2: Ratio metrics (preservation percentages)
@@ -688,7 +688,7 @@ class ParameterGridPlotter:
 
             _trace(ax1, self.x_pos, clipped_means, clipped_stds, color, label, markers[metric_name])
 
-        ax1.set_title('Batch Effect Change Metrics\n(↑ = positive better, ↓ = negative better)\nChange% = (after-before)/before×100')
+        ax1.set_title('Batch Effect Change Metrics\n(↑ = positive better, ↓ = negative better)\nChange% = (after-before)/|before|×100')
         ax1.set_ylabel('Percentage Change (%)')
         ax1.set_xlabel('Parameter Combinations')
         ax1.set_ylim(-160, 30)
@@ -878,7 +878,7 @@ class MaskComparisonPlotter:
         """Plot all comparisons (batch correction + differential expression)"""
         plots = []
         plots.extend(self.plot_batch_correction(save_path))
-        plots.append(self.plot_differential_expression(save_path))
+        plots.append(self.plot_differential_expression(f'{save_path}3_compare_differential_expression.png' if save_path else None))
         
         if self.verbose:
             print(f"Created {len(plots)} comparison plots")
@@ -997,10 +997,9 @@ class MaskComparisonPlotter:
                 for k, v in changes.items():
                     all_metrics.setdefault(k, []).append(v)
                 
-                bio_pres = data['correction_results']['bio_preservation']
-                for k, v in bio_pres.items():
-                    if isinstance(v, (int, float)):
-                        all_metrics.setdefault(k, []).append(v * 100)
+                bio_pres = data['correction_results']['bio_preservation']['corrected_vs_clean']
+                all_metrics.setdefault('biological_variability_preservation', []).append(bio_pres['biological_variability'] * 100)
+                all_metrics.setdefault('conserved_differential_proportion', []).append(bio_pres['conserved_differential'] * 100)
             
             # Calculate statistics
             summary = {}
